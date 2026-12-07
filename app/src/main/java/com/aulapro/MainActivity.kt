@@ -11,7 +11,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repository = (application as AulaProApp).repository
-        setContent { AulaProTheme { AulaProRoot(repository) } }
+        val app = application as AulaProApp
+        setContent { AulaProTheme { AulaProRoot(app.repository, app.planner) } }
     }
 }

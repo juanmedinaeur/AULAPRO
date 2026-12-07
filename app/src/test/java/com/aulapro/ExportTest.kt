@@ -4,6 +4,8 @@ import com.aulapro.domain.AttendanceEntry
 import com.aulapro.domain.AttendanceStatus
 import com.aulapro.domain.DateRange
 import com.aulapro.domain.StudentData
+import com.aulapro.files.CellColor
+import com.aulapro.files.ColoredCell
 import com.aulapro.files.Csv
 import com.aulapro.files.Reports
 import com.aulapro.files.Sheet
@@ -37,6 +39,17 @@ class ExportTest {
         assertEquals(listOf("30/11/2026", "01/12/2026"), sheets[1].rows[0].drop(2))
         assertEquals(listOf<Any?>(3), sheets[2].rows[1].drop(2)) // una sola semana
         assertEquals(listOf<Any?>(2, 1), sheets[3].rows[1].drop(2)) // dos meses
+    }
+
+    @Test fun estadosConColor() {
+        val range = DateRange()
+        val detail = Reports.attendanceDetail(listOf(student), range)
+        assertEquals(listOf(ColoredCell("A", CellColor.RED), ColoredCell("T", CellColor.YELLOW)), detail.rows[1].drop(2))
+        val history = Reports.studentHistory(student, range)
+        assertEquals(ColoredCell("Ausente", CellColor.RED), history.rows[1][1])
+        // El texto se conserva al releer el Excel y al exportar CSV.
+        assertEquals(listOf("A", "T"), Xlsx.read(Xlsx.write(listOf(detail)).inputStream())[0].rows[1].drop(2))
+        assertTrue(Csv.decode(Csv.write(detail.rows)).contains(";A;T"))
     }
 
     @Test fun nombresDeHojaRepetidosOLargos() {

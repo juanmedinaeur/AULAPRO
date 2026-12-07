@@ -33,11 +33,11 @@ private fun matches(query: String, name: String, id: String?): Boolean {
 }
 
 @Composable
-fun StudentsScreen(vm: MainViewModel, nav: NavHostController) {
+fun StudentsScreen(vm: MainViewModel, nav: NavHostController, back: () -> Unit) {
     val students by vm.students.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     val visible = students.filter { matches(query, it.fullName, it.institutionalId) }
-    Screen("Estudiantes", vm) { modifier ->
+    Screen("Estudiantes", vm, onBack = back) { modifier ->
         LazyColumn(modifier, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 OutlinedTextField(query, { query = it }, label = { Text("Buscar por nombre o ID") }, singleLine = true, modifier = Modifier.fillMaxWidth())

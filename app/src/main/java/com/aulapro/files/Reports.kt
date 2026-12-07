@@ -2,6 +2,7 @@ package com.aulapro.files
 
 import com.aulapro.domain.AttendanceCalculator
 import com.aulapro.domain.AttendanceEntry
+import com.aulapro.domain.AttendanceStatus
 import com.aulapro.domain.DateRange
 import com.aulapro.domain.StudentData
 import java.time.LocalDate
@@ -11,6 +12,15 @@ data class StudentAttendance(val student: StudentData, val entries: List<Attenda
 
 object Reports {
     private val date = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+    private fun colored(status: AttendanceStatus, text: String) = ColoredCell(
+        text,
+        when (status) {
+            AttendanceStatus.PRESENT -> CellColor.GREEN
+            AttendanceStatus.LATE -> CellColor.YELLOW
+            AttendanceStatus.ABSENT -> CellColor.RED
+        },
+    )
 
     fun studentList(students: List<StudentData>) = Sheet(
         "Estudiantes",
@@ -34,7 +44,7 @@ object Reports {
         val rows = students.map { s ->
             val byDate = s.entries.associateBy { it.date }
             listOf(s.student.fullName, s.student.institutionalId.orEmpty()) +
-                dates.map { byDate[it]?.status?.short.orEmpty() }
+                dates.map { d -> byDate[d]?.status?.let { colored(it, it.short) } ?: "" }
         }
         return Sheet("Detalle", listOf(header) + rows)
     }
@@ -61,7 +71,7 @@ object Reports {
         "Historial",
         listOf(listOf("Fecha", "Estado", "Fallas", "Nombre", "Identificación")) +
             student.entries.filter { it.date in range }.sortedBy { it.date }.map {
-                listOf(date.format(it.date), it.status.label, it.status.absences, student.student.fullName, student.student.institutionalId.orEmpty())
+                listOf(date.format(it.date), colored(it.status, it.status.label), it.status.absences, student.student.fullName, student.student.institutionalId.orEmpty())
             },
     )
 }

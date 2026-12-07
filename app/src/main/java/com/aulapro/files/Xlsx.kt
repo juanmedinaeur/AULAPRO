@@ -14,6 +14,17 @@ import javax.xml.parsers.SAXParserFactory
 
 data class Sheet(val name: String, val rows: List<List<Any?>>)
 
+/** Colores de celda; [style] es su posición en cellXfs de styles.xml. */
+enum class CellColor(val style: Int, val fill: String, val font: String) {
+    GREEN(2, "FFC6EFCE", "FF006100"),
+    YELLOW(3, "FFFFEB9C", "FF9C5700"),
+    RED(4, "FFFFC7CE", "FF9C0006"),
+}
+
+data class ColoredCell(val text: String, val color: CellColor) {
+    override fun toString() = text
+}
+
 data class TextSheet(val name: String, val rows: List<List<String>>)
 
 /**
@@ -234,6 +245,7 @@ object Xlsx {
                 val style = if (r == 0) """ s="1"""" else ""
                 when (cell) {
                     null -> Unit
+                    is ColoredCell -> append("""<c r="$ref" t="inlineStr" s="${cell.color.style}"><is><t>${escape(cell.text)}</t></is></c>""")
                     is Int, is Long, is Double -> append("""<c r="$ref"$style><v>$cell</v></c>""")
                     else -> append("""<c r="$ref" t="inlineStr"$style><is><t xml:space="preserve">${escape(cell.toString())}</t></is></c>""")
                 }
@@ -241,6 +253,22 @@ object Xlsx {
             append("</row>")
         }
         append("</sheetData></worksheet>")
+    }
+
+    private fun stylesXml(main: String): String {
+        val colors = CellColor.entries
+        // Fuentes: normal, negrita y una por color. Rellenos: dos obligatorios y uno por color.
+        val fonts = colors.joinToString("") { """<font><b/><sz val="11"/><color rgb="${it.font}"/><name val="Calibri"/></font>""" }
+        val fills = colors.joinToString("") { """<fill><patternFill patternType="solid"><fgColor rgb="${it.fill}"/><bgColor indexed="64"/></patternFill></fill>""" }
+        val formats = colors.indices.joinToString("") {
+            """<xf fontId="${it + 2}" fillId="${it + 2}" applyFont="1" applyFill="1" applyAlignment="1" xfId="0"><alignment horizontal="center"/></xf>"""
+        }
+        return """<styleSheet xmlns="$main">""" +
+            """<fonts count="${colors.size + 2}"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font>$fonts</fonts>""" +
+            """<fills count="${colors.size + 2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>$fills</fills>""" +
+            """<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>""" +
+            """<cellXfs count="${colors.size + 2}"><xf xfId="0"/><xf fontId="1" applyFont="1" xfId="0"/>$formats</cellXfs>""" +
+            """<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"""
     }
 
     /** La primera fila de cada hoja es el encabezado. */
@@ -277,10 +305,7 @@ object Xlsx {
                     names.indices.joinToString("") { """<Relationship Id="rId${it + 1}" Type="$rel/worksheet" Target="worksheets/sheet${it + 1}.xml"/>""" } +
                     """<Relationship Id="rId${names.size + 1}" Type="$rel/styles" Target="styles.xml"/></Relationships>""",
             )
-            put(
-                "xl/styles.xml",
-                """<styleSheet xmlns="$main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf fontId="1" applyFont="1" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>""",
-            )
+            put("xl/styles.xml", stylesXml(main))
             sheets.forEachIndexed { i, sheet -> put("xl/worksheets/sheet${i + 1}.xml", sheetXml(sheet.rows)) }
         }
         return out.toByteArray()

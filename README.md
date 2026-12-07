@@ -1,13 +1,12 @@
-# AulaPro — Etapa 1
+# AulaPro — Etapas 1 y 2 (versión 0.2.0)
 
 App Android nativa (Kotlin, Jetpack Compose, Material 3, MVVM, Room). Funciona sin Internet.
 
-## Estado de verificación (06/12/2026)
-- Probado: 20 pruebas unitarias (asistencia, importación, exportación), 20 consultas SQL en SQLite,
-  lectura/escritura XLSX cruzada con openpyxl y LibreOffice.
-- Revisado con sustitutos de las librerías: tipos de la capa de datos y ViewModels.
-- **NO compilado todavía:** interfaz Compose, Room/KSP y configuración Gradle de Android
-  (el entorno de desarrollo no tenía acceso al SDK de Android). Pueden aparecer errores en la primera compilación.
+## Estado de verificación (07/12/2026)
+- La Etapa 1 (0.1.0) compiló en GitHub Actions y se probó en el teléfono.
+- 0.2.0: 27 pruebas unitarias, migración de base de datos 1→2 comparada con las entidades en SQLite,
+  tipos de datos y ViewModels revisados con sustitutos.
+- **NO compilado todavía:** pantallas nuevas, recordatorios (WorkManager) ni Room/KSP de las tablas nuevas.
 
 ## Generar el APK
 
@@ -45,7 +44,11 @@ App Android nativa (Kotlin, Jetpack Compose, Material 3, MVVM, Room). Funciona s
   No sirve para publicar en Play Store.
 - Cambios de esquema: subir versión y escribir una Migration; nunca migración destructiva.
 
+## Etapa 2
+- Horario semanal; cortes con porcentajes y fechas; actas y adjuntos; calendario (mes, semana, día);
+  aviso diario; pendientes; apuntes; documentos.
+- Los adjuntos se copian a la memoria privada de la app (máx. 25 MB). Al desinstalar se pierden.
+
 ## Pendiente
-- Etapa 2: horarios, cortes, actas, calendario, pendientes, apuntes (y sus tarjetas en el inicio)
 - Etapa 3: calificaciones, fórmulas, simulador
 - Etapa 4: exportaciones restantes, Google Drive, pruebas integrales, APK final

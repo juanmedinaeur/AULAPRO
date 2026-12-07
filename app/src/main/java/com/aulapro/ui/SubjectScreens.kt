@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -97,6 +98,12 @@ fun SubjectScreen(vm: MainViewModel, nav: NavHostController, subjectId: Long, ba
                     }
                 }
             }
+            item {
+                Column {
+                    FilledTonalButton(onClick = { nav.navigate("cuts/$subjectId") }, modifier = Modifier.fillMaxWidth()) { Text("Cortes y actas") }
+                    OutlinedButton(onClick = { nav.navigate("schedule") }, modifier = Modifier.fillMaxWidth()) { Text("Horario semanal") }
+                }
+            }
             item { SectionTitle("Grupos") }
             if (groups.isEmpty()) item { EmptyState("Crea un grupo para agregar estudiantes.") }
             items(groups, key = { it.id }) { g ->
@@ -112,7 +119,7 @@ fun SubjectScreen(vm: MainViewModel, nav: NavHostController, subjectId: Long, ba
     if (deleting && subject != null) {
         ConfirmDialog(
             "¿Eliminar ${subject.name}?",
-            "Se borrarán sus ${subject.groupCount} grupo(s) con las matrículas y TODA la asistencia. No se puede deshacer. Exporta antes si necesitas conservarla.",
+            "Se borrarán sus ${subject.groupCount} grupo(s) con las matrículas, TODA la asistencia, los horarios y los cortes. Eventos, tareas, apuntes y documentos quedan como generales. No se puede deshacer.",
             "Eliminar definitivamente",
             onConfirm = { vm.launchSafe { vm.repo.deleteSubject(subjectId) }; back() },
             onDismiss = { deleting = false },
@@ -129,7 +136,7 @@ fun SubjectScreen(vm: MainViewModel, nav: NavHostController, subjectId: Long, ba
     groupToDelete?.let { g ->
         ConfirmDialog(
             "¿Eliminar grupo ${g.name}?",
-            "Se borrarán sus matrículas y TODA su asistencia. Los datos personales de los estudiantes se conservan. No se puede deshacer.",
+            "Se borrarán sus matrículas, horarios y TODA su asistencia. Los datos personales de los estudiantes se conservan. No se puede deshacer.",
             "Eliminar definitivamente",
             onConfirm = { vm.launchSafe("Grupo eliminado") { vm.repo.deleteGroup(g.id) } },
             onDismiss = { groupToDelete = null },
